@@ -6,7 +6,7 @@ first reply, flags low-confidence calls for human review, and logs **cost and la
 every model call. It ships with an offline **evaluation harness** (golden set + LLM judge)
 so the quality claims are measured, not asserted.
 
-**▶ Live demo: LIVE_URL_PLACEHOLDER**
+**▶ Live demo: https://triage-desk.vercel.app**
 
 [![CI](https://github.com/aqillakhani/triage-desk/actions/workflows/ci.yml/badge.svg)](https://github.com/aqillakhani/triage-desk/actions/workflows/ci.yml)
 &nbsp;Next.js 16 · TypeScript · Anthropic API · Vitest · Vercel
