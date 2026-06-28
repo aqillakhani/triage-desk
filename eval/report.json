@@ -1,0 +1,198 @@
+{
+  "generatedAt": "2026-06-28T15:57:32.144Z",
+  "model": "claude-haiku-4-5",
+  "setSize": 40,
+  "category": {
+    "accuracy": 0.8,
+    "correct": 32,
+    "total": 40,
+    "perClass": {
+      "Billing": {
+        "precision": 1,
+        "recall": 0.5714285714285714,
+        "support": 7
+      },
+      "Bug": {
+        "precision": 1,
+        "recall": 0.9,
+        "support": 10
+      },
+      "How-To": {
+        "precision": 0.625,
+        "recall": 1,
+        "support": 5
+      },
+      "Account/Access": {
+        "precision": 0.5714285714285714,
+        "recall": 0.6666666666666666,
+        "support": 6
+      },
+      "Feature-Request": {
+        "precision": 1,
+        "recall": 1,
+        "support": 5
+      },
+      "Outage": {
+        "precision": 0.5,
+        "recall": 1,
+        "support": 2
+      },
+      "Other": {
+        "precision": 1,
+        "recall": 0.6,
+        "support": 5
+      }
+    },
+    "confusion": {
+      "labels": [
+        "Billing",
+        "Bug",
+        "How-To",
+        "Account/Access",
+        "Feature-Request",
+        "Outage",
+        "Other"
+      ],
+      "matrix": [
+        [
+          4,
+          0,
+          1,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          9,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          5,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          4,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          5,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          3
+        ]
+      ]
+    }
+  },
+  "priority": {
+    "accuracy": 0.9,
+    "correct": 36,
+    "total": 40,
+    "perClass": {
+      "P0": {
+        "precision": 1,
+        "recall": 1,
+        "support": 5
+      },
+      "P1": {
+        "precision": 0.7,
+        "recall": 0.875,
+        "support": 8
+      },
+      "P2": {
+        "precision": 0.75,
+        "recall": 0.5,
+        "support": 6
+      },
+      "P3": {
+        "precision": 1,
+        "recall": 1,
+        "support": 21
+      }
+    },
+    "confusion": {
+      "labels": [
+        "P0",
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "matrix": [
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          7,
+          1,
+          0
+        ],
+        [
+          0,
+          3,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          21
+        ]
+      ]
+    }
+  },
+  "judge": {
+    "judgeModel": "claude-sonnet-4-6",
+    "count": 40,
+    "avgScore": 4.5,
+    "distribution": {
+      "1": 0,
+      "2": 0,
+      "3": 1,
+      "4": 15,
+      "5": 24
+    }
+  },
+  "costUsd": 0.15977,
+  "latencyP50Ms": 2106
+}
