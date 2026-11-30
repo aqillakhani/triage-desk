@@ -17,7 +17,7 @@ export function CostLatencyStrip({ classified }: { classified: ClassifiedTicket[
   const latencies = classified.map((c) => c.telemetry.latencyMs).sort((a, b) => a - b);
   const p50 = percentile(latencies, 50);
   const p95 = percentile(latencies, 95);
-  const model = classified.find((c) => c.telemetry.model)?.telemetry.model ?? "—";
+  const model = classified.find((c) => c.telemetry.model)?.telemetry.model ?? "–";
   const needsReview = classified.filter((c) => c.needsReview).length;
 
   return (

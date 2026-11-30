@@ -164,7 +164,7 @@ export function EvalSummary() {
         />
         <Stat
           label="Judge score"
-          value={data.judge ? `${data.judge.avgScore.toFixed(1)}/5` : "—"}
+          value={data.judge ? `${data.judge.avgScore.toFixed(1)}/5` : "–"}
           sub={data.judge ? `${data.judge.count} replies` : "not run"}
         />
         <Stat label="Set size" value={data.setSize} sub="hand-labeled" />

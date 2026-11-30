@@ -24,7 +24,7 @@ export async function POST(req: Request) {
 
   const result = ingest(parsed.data.content, parsed.data.format ?? "auto");
 
-  // Enforce the demo cap loudly — never silently truncate.
+  // Enforce the demo cap loudly; never silently truncate.
   if (result.tickets.length > MAX_TICKETS) {
     const total = result.tickets.length;
     result.tickets = result.tickets.slice(0, MAX_TICKETS);

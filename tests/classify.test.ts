@@ -32,10 +32,10 @@ const goodClassification = {
   sentiment: "Frustrated",
   confidence: 0.9,
   reasoning: "Mentions a duplicate charge.",
-  draft_reply: "Sorry about the duplicate charge — we'll refund it today.",
+  draft_reply: "Sorry about the duplicate charge. We'll refund it today.",
 };
 
-describe("classifyTicket — happy path", () => {
+describe("classifyTicket: happy path", () => {
   it("returns a validated classification with telemetry", async () => {
     const call: ModelCaller = vi.fn(async () => jsonResult(goodClassification));
     const r = await classifyTicket(ticket(), { call, sleep: noSleep });
@@ -56,6 +56,18 @@ describe("classifyTicket — happy path", () => {
     expect(r.needsReview).toBe(true);
   });
 
+  it("removes em dashes from the text a person reads", async () => {
+    const call: ModelCaller = async () =>
+      jsonResult({
+        ...goodClassification,
+        reasoning: "Duplicate charge\u2014customer is blocked.",
+        draft_reply: "Sorry about the duplicate charge\u2014we'll refund it today.",
+      });
+    const r = await classifyTicket(ticket(), { call, sleep: noSleep });
+    expect(r.classification.reasoning).toBe("Duplicate charge, customer is blocked.");
+    expect(r.classification.draft_reply).toBe("Sorry about the duplicate charge, we'll refund it today.");
+  });
+
   it("clamps out-of-range confidence into [0,1]", async () => {
     const call: ModelCaller = async () => jsonResult({ ...goodClassification, confidence: 1.7 });
     const r = await classifyTicket(ticket(), { call, sleep: noSleep });
@@ -64,7 +76,7 @@ describe("classifyTicket — happy path", () => {
   });
 });
 
-describe("classifyTicket — resilience", () => {
+describe("classifyTicket: resilience", () => {
   it("re-asks on a malformed (non-JSON) output, then succeeds", async () => {
     let n = 0;
     const call: ModelCaller = vi.fn(async () => {

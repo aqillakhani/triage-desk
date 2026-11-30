@@ -5,7 +5,7 @@ import { ClassifyRequestSchema, type ClassifiedTicket } from "@/lib/schema";
 import { CLASSIFY_CONCURRENCY, CLASSIFY_MODEL, CONFIDENCE_THRESHOLD } from "@/lib/config";
 
 export const runtime = "nodejs";
-// Allow up to 60s — a chunk of ~8 Haiku calls at concurrency 5 finishes well within this.
+// Allow up to 60s: a chunk of ~8 Haiku calls at concurrency 5 finishes well within this.
 export const maxDuration = 60;
 
 export async function POST(req: Request) {

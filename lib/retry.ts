@@ -1,5 +1,5 @@
 /**
- * retry.ts — exponential-backoff retry with an injectable sleep (so tests run instantly).
+ * retry.ts: exponential-backoff retry with an injectable sleep (so tests run instantly).
  * Returns the value AND the attempt count, which the UI surfaces as telemetry.
  */
 export interface RetryOptions {

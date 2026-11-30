@@ -1,7 +1,7 @@
-# Triage Desk — AI support-ticket triage
+# Triage Desk: AI support-ticket triage
 
 Drop in a **messy** export of support tickets. Triage Desk cleans and de-dupes the data,
-then uses Claude to classify every ticket — **category, priority, sentiment** — drafts a
+then uses Claude to classify every ticket by **category, priority and sentiment**, drafts a
 first reply, flags low-confidence calls for human review, and logs **cost and latency** for
 every model call. It ships with an offline **evaluation harness** (golden set + LLM judge)
 so the quality claims are measured, not asserted.
@@ -19,15 +19,15 @@ so the quality claims are measured, not asserted.
 
 This is a deliberately small but **end-to-end** slice of the kind of system a forward-deployed
 engineer builds at a customer: take real, dirty operational data and turn it into something an
-LLM can act on **reliably and observably**. The interesting parts aren't the prompt — they're
+LLM can act on **reliably and observably**. The prompt is the small part. The interesting work is
 everything around it:
 
 | The hard part | How it's handled | Where |
 | --- | --- | --- |
-| **Messy data that must not crash the pipeline** | Tolerant CSV/JSON parsing, HTML stripping, header-alias normalization, dedupe by id & content hash, body truncation, bad-date flagging — every bad row is *quarantined with a reason*, never thrown | [`lib/ingest.ts`](lib/ingest.ts) |
+| **Messy data that must not crash the pipeline** | Tolerant CSV/JSON parsing, HTML stripping, header-alias normalization, dedupe by id & content hash, body truncation, bad-date flagging. Every bad row is *quarantined with a reason*, never thrown | [`lib/ingest.ts`](lib/ingest.ts) |
 | **Reliable structured output from an LLM** | Anthropic **structured outputs** (`output_config.format` JSON Schema) + **Zod** re-validation (defense in depth) + **retries with backoff** on transient errors *and* malformed output | [`lib/anthropic.ts`](lib/anthropic.ts), [`lib/classify.ts`](lib/classify.ts), [`lib/retry.ts`](lib/retry.ts) |
-| **Graceful degradation** | One bad ticket can't kill a batch — a total failure returns a safe `needs_review` default; low-confidence results are flagged for a human | [`lib/classify.ts`](lib/classify.ts) |
-| **Measured quality, not vibes** | A hand-labeled golden set scored for accuracy + per-class precision/recall + confusion matrix, plus an **LLM-as-judge** grading every drafted reply | [`eval/`](eval/), [`lib/metrics.ts`](lib/metrics.ts) |
+| **Graceful degradation** | One bad ticket can't kill a batch: a total failure returns a safe `needs_review` default; low-confidence results are flagged for a human | [`lib/classify.ts`](lib/classify.ts) |
+| **Measured quality** | A hand-labeled golden set scored for accuracy + per-class precision/recall + confusion matrix, plus an **LLM-as-judge** grading every drafted reply | [`eval/`](eval/), [`lib/metrics.ts`](lib/metrics.ts) |
 | **Production economics** | Real per-call **token / cost / latency** telemetry, surfaced in the UI and logged server-side as structured JSON | [`lib/cost.ts`](lib/cost.ts) |
 
 ## Measured quality
@@ -44,8 +44,8 @@ From the committed golden set of **40 hand-labeled tickets** (`npm run eval`, mo
 
 The misses are honest: every misclassification is one of the deliberately **ambiguous** golden
 tickets (e.g. *"How do I update my credit card?"* → Billing vs How-To; *"double charged AND locked
-out"* → Billing vs Account/Access). The full breakdown — confusion matrices and per-class
-precision/recall — lives in [`eval/report.md`](eval/report.md) and renders live in the app.
+out"* → Billing vs Account/Access). The full breakdown (confusion matrices and per-class
+precision/recall) lives in [`eval/report.md`](eval/report.md) and renders live in the app.
 
 ## Architecture
 
@@ -72,7 +72,7 @@ flowchart LR
 ```
 
 **Request flow:** the browser reads a file (or the bundled sample), POSTs the raw text to
-`/api/ingest` (which *never throws* — it returns clean tickets plus a quarantine report), then
+`/api/ingest` (which *never throws*; it returns clean tickets plus a quarantine report), then
 streams the tickets to `/api/classify` in chunks of 8 to stay comfortably under the serverless
 function timeout, rendering results incrementally with a progress bar.
 
@@ -83,7 +83,7 @@ entire classification path is unit-tested deterministically with **no API key an
 ## Tech stack
 
 - **Next.js 16** (App Router, Node runtime for the API routes) · **React 19** · **TypeScript** (strict)
-- **Anthropic SDK** (`@anthropic-ai/sdk`) — Haiku 4.5 for bulk classification, Sonnet 4.6 as the eval judge
+- **Anthropic SDK** (`@anthropic-ai/sdk`): Haiku 4.5 for bulk classification, Sonnet 4.6 as the eval judge
 - **Zod** for boundary validation · **PapaParse** for tolerant CSV · **p-limit** for bounded concurrency
 - **Tailwind CSS v4** · **Vitest** (43 tests) · **GitHub Actions** CI · **Vercel** hosting
 
@@ -97,7 +97,7 @@ cd triage-desk
 npm install
 
 cp .env.example .env.local      # then paste your key into .env.local
-npm run dev                     # http://localhost:3000 — click "Load sample messy dataset"
+npm run dev                     # http://localhost:3000, then click "Load sample messy dataset"
 ```
 
 > On Windows, this repo's deep paths can exceed the legacy `MAX_PATH` limit under the Turbopack
@@ -142,20 +142,20 @@ sample-data/            # the intentionally-broken sample CSV
 
 `npm test` runs 43 deterministic unit tests covering ingestion (every quarantine path), schema
 parity, cost math, retry/backoff behavior, the classifier (via the mock `ModelCaller`), and the
-metrics. GitHub Actions runs **typecheck → lint → test → build** on every push and PR — no
-secrets required, because the build never calls the API and the tests inject a mock.
+metrics. GitHub Actions runs **typecheck → lint → test → build** on every push and PR. No
+secrets are required, because the build never calls the API and the tests inject a mock.
 
 ## Design decisions & trade-offs
 
 - **Ingestion never throws.** Operational exports are dirty. The pipeline's contract is "give me
-  anything and I'll tell you what I could use and what I set aside" — bad rows are surfaced, not
+  anything and I'll tell you what I could use and what I set aside." Bad rows are surfaced, not
   swallowed and not fatal.
 - **Two schemas on purpose.** The API constrains output with a JSON Schema *and* the code
   re-validates with Zod. Structured outputs don't support numeric bounds, so confidence is
-  clamped in code — and a parity test keeps the two schemas from drifting.
+  clamped in code, and a parity test keeps the two schemas from drifting.
 - **Dependency-injected model caller.** Keeps the whole classify path testable offline and makes
   swapping models or providers a one-line change.
-- **Client-orchestrated chunking** (8/req) rather than one long server job — keeps each request
+- **Client-orchestrated chunking** (8/req) rather than one long server job. This keeps each request
   well under the function timeout and lets the UI show real progress.
 - **Scope is one tight slice.** No database, no auth, no queue. Results live for the session.
   That's deliberate: the goal is to show the *hard* parts done well, not a broad-but-shallow app.
@@ -163,13 +163,13 @@ secrets required, because the build never calls the API and the tests inject a m
 ## Limitations & next steps
 
 - **Demo cap** of 50 tickets per upload to keep a run a few cents; the cap is loud, never silent.
-- **No persistence** — a production version would store runs, support re-review, and let agents
+- **No persistence.** A production version would store runs, support re-review, and let agents
   edit/approve drafts.
-- **Single-label** classification — multi-issue tickets (intentionally in the golden set) get one
+- **Single-label** classification: multi-issue tickets (intentionally in the golden set) get one
   primary label; multi-label + routing rules would be the next iteration.
-- **Sentiment isn't formally scored** in the eval (category and priority are) — it's the softest
+- **Sentiment isn't formally scored** in the eval (category and priority are). It's the softest
   label and the one least likely to be acted on.
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE).
+MIT. See [`LICENSE`](LICENSE).

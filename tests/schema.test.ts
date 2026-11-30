@@ -27,7 +27,7 @@ describe("classification schema parity", () => {
       sentiment: "Frustrated",
       confidence: 0.82,
       reasoning: "Duplicate charge mentioned.",
-      draft_reply: "Sorry about that — we'll refund the duplicate charge today.",
+      draft_reply: "Sorry about that. We'll refund the duplicate charge today.",
     });
     expect(ok.success).toBe(true);
   });

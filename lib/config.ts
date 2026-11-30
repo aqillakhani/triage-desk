@@ -3,7 +3,7 @@
 /** Demo cap: process at most this many tickets per upload so a run stays a few cents. */
 export const MAX_TICKETS = 50;
 
-/** Tickets per /api/classify request — small enough to stay well under the function timeout. */
+/** Tickets per /api/classify request: small enough to stay well under the function timeout. */
 export const CHUNK_SIZE = 8;
 
 /** Concurrent in-flight model calls per chunk. */

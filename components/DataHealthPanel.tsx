@@ -19,7 +19,7 @@ export function DataHealthPanel({ ingest }: { ingest: IngestResult }) {
   return (
     <Card
       title="Data health"
-      subtitle="What the messy-data ingestion did — nothing here crashes the pipeline."
+      subtitle="What the messy-data ingestion did. Nothing here crashes the pipeline."
       right={
         <Badge className="bg-emerald-100 text-emerald-800 ring-emerald-600/20">
           {s.accepted} ready · {s.quarantined + s.duplicatesRemoved} set aside
