@@ -1,5 +1,5 @@
 /**
- * anthropic.ts — the single place that talks to the Claude API.
+ * anthropic.ts: the single place that talks to the Claude API.
  *
  * Structured output is enforced server-side via `output_config.format` (a JSON Schema),
  * so the first text block of the response is guaranteed valid JSON. We still validate

@@ -1,5 +1,5 @@
 /**
- * metrics.ts — pure classification metrics (no I/O, no API).
+ * metrics.ts: pure classification metrics (no I/O, no API).
  *
  * Given (actual, predicted) label pairs over a fixed label set, compute accuracy,
  * a confusion matrix, and per-class precision / recall / support. Kept dependency-free
@@ -54,7 +54,7 @@ export function buildFieldMetrics(labels: readonly string[], pairs: LabelPair[])
   };
 }
 
-/** Macro-averaged F1 across classes that have any support — a single quality scalar. */
+/** Macro-averaged F1 across classes that have any support: a single quality scalar. */
 export function macroF1(field: FieldMetrics): number {
   const present = Object.values(field.perClass).filter((m) => m.support > 0);
   if (!present.length) return 0;

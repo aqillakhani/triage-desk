@@ -40,7 +40,7 @@ export default function Home() {
     setProgress({ done: 0, total: 0 });
     setSourceLabel(label);
 
-    // 1) Ingest. The server never throws on bad data — it quarantines and reports.
+    // 1) Ingest. The server never throws on bad data; it quarantines and reports.
     let ingestResult: IngestResult;
     try {
       const res = await fetch("/api/ingest", {
@@ -83,7 +83,7 @@ export default function Home() {
       }
       const json = await res.json().catch(() => null);
       if (res.status === 503 && json?.code === "ai_key_missing") {
-        // No server API key — still show the data-health panel; just can't classify.
+        // No server API key: still show the data-health panel, but we can't classify.
         setKeyMissing(true);
         setPhase("done");
         return;
@@ -144,7 +144,7 @@ export default function Home() {
         </h1>
         <p className="mt-2 max-w-2xl text-slate-600">
           Drop in a messy export of support tickets. The pipeline cleans and de-dupes the data,
-          then Claude classifies every ticket — category, priority, sentiment — drafts a first
+          then Claude classifies every ticket by category, priority and sentiment, drafts a first
           reply, and flags low-confidence calls for human review. Cost and latency are logged for
           every call.
         </p>
@@ -185,7 +185,7 @@ export default function Home() {
         </div>
 
         <p className="mt-3 text-xs text-slate-500">
-          The sample is intentionally broken — missing fields, HTML, duplicates, an empty row, an
+          The sample is intentionally broken: missing fields, HTML, duplicates, an empty row, an
           unparseable date. Nothing here crashes the pipeline; bad rows are quarantined and shown.
         </p>
 
@@ -244,7 +244,7 @@ export default function Home() {
         </div>
       )}
 
-      {/* Eval — committed offline quality report */}
+      {/* Eval: committed offline quality report */}
       <div className="mt-6">
         <EvalSummary />
       </div>

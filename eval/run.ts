@@ -1,5 +1,5 @@
 /**
- * run.ts — the offline evaluation harness.
+ * run.ts: the offline evaluation harness.
  *
  *   npm run eval
  *

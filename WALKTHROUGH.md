@@ -5,21 +5,21 @@ The whole point: show the **hard parts around the model**, not the prompt.
 
 ---
 
-### 0:00 — Frame it (15s)
+### 0:00 Frame it (15s)
 
 > "Triage Desk takes a messy export of support tickets and turns it into a triaged queue with
-> AI-drafted replies. The model call is the easy part — what I want to show is everything that
+> AI-drafted replies. The model call is the easy part. What I want to show is everything that
 > makes it reliable: dirty-data handling, structured outputs with retries, an eval harness, and
 > cost/latency you can actually see."
 
-### 0:15 — Load the messy data (20s)
+### 0:15 Load the messy data (20s)
 
 Click **"Load sample messy dataset."**
 
-> "This CSV is intentionally broken — missing fields, embedded HTML, duplicate rows, an empty
+> "This CSV is intentionally broken: missing fields, embedded HTML, duplicate rows, an empty
 > row, an unparseable date, a 10k-character body. In a lot of demos this is where things crash."
 
-### 0:35 — Data health (25s)
+### 0:35 Data health (25s)
 
 Point at the **Data health** panel.
 
@@ -28,15 +28,15 @@ Point at the **Data health** panel.
 
 Click **"Show set-aside rows & warnings"**.
 
-> "And it's transparent — every row it set aside is here with the *reason*. Nothing silently
+> "And it's transparent. Every row it set aside is here with the *reason*. Nothing silently
 > disappears."
 
-### 1:00 — Triage queue (30s)
+### 1:00 Triage queue (30s)
 
 Point at the **Triage queue** (already classified).
 
 > "Each ticket got a category, priority, and sentiment, sorted P0-first. The outage is at the
-> top, angry and P0. Every label came back as **validated structured output** — schema-enforced
+> top, angry and P0. Every label came back as **validated structured output**, schema-enforced
 > on the API side and re-checked with Zod, with retries if anything's off."
 
 Expand a row.
@@ -46,10 +46,10 @@ Expand a row.
 
 Point at the **Cost & latency** strip.
 
-> "Aggregate economics for the whole batch — about three cents, p50 ~2 seconds. This is the
+> "Aggregate economics for the whole batch: about three cents, p50 ~2 seconds. This is the
 > number a customer actually asks about."
 
-### 1:30 — Eval (25s)
+### 1:30 Eval (25s)
 
 Scroll to **Evaluation**.
 
@@ -59,14 +59,14 @@ Scroll to **Evaluation**.
 
 Click **"Show confusion matrix & per-class metrics."**
 
-> "The confusion matrix shows the misses are real ambiguity — 'update my credit card' is
+> "The confusion matrix shows the misses are real ambiguity. 'Update my credit card' is
 > genuinely Billing-or-How-To. That's the kind of thing you'd resolve with the customer, and
 > the harness lets you measure whether a prompt change actually helped."
 
-### 1:55 — Close (5s)
+### 1:55 Close (5s)
 
 > "Small surface, but it's the full loop: messy input, reliable model use, measured quality,
-> visible cost — built to deploy."
+> visible cost, built to deploy."
 
 ---
 

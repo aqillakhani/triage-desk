@@ -1,4 +1,4 @@
-/** Shape of eval/report.json — shared by the eval runner (Node) and the UI (client). */
+/** Shape of eval/report.json, shared by the eval runner (Node) and the UI (client). */
 
 export interface PerClassMetric {
   precision: number;

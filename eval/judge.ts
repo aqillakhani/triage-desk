@@ -1,5 +1,5 @@
 /**
- * judge.ts — an LLM-as-judge that grades a drafted reply against the customer's message.
+ * judge.ts: an LLM-as-judge that grades a drafted reply against the customer's message.
  *
  * Uses a stronger model (Sonnet) than the one that wrote the reply (Haiku), with a fixed
  * rubric and structured output, so the grade is reproducible and cheap to aggregate.
@@ -53,7 +53,7 @@ const JUDGE_SCHEMA = {
 const SYSTEM = `You are a meticulous QA reviewer for a customer-support team.
 You grade a DRAFTED first reply against the customer's original message using a strict rubric.
 Be critical: reserve 5s for genuinely excellent replies. The single most important failure mode
-is HALLUCINATION — penalize accuracy hard if the reply states specifics (amounts, dates, causes,
+is HALLUCINATION: penalize accuracy hard if the reply states specifics (amounts, dates, causes,
 guarantees) that the ticket did not contain.`;
 
 function clamp15(n: unknown): number {

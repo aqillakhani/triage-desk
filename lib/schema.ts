@@ -1,17 +1,17 @@
 /**
- * schema.ts — the single source of truth for the domain model.
+ * schema.ts: the single source of truth for the domain model.
  *
  * Two parallel representations of the classification contract live here on purpose:
- *   1. `ClassificationSchema` (Zod)            — validates the model's output on our side.
- *   2. `CLASSIFICATION_JSON_SCHEMA` (raw JSON)  — constrains the model's output via the API
- *                                                 (`output_config.format`), which guarantees
- *                                                 valid JSON before it ever reaches us.
+ *   1. `ClassificationSchema` (Zod)            validates the model's output on our side.
+ *   2. `CLASSIFICATION_JSON_SCHEMA` (raw JSON)  constrains the model's output via the API
+ *                                               (`output_config.format`), which guarantees
+ *                                               valid JSON before it ever reaches us.
  * A unit test asserts the two never drift (same enums, same required keys).
  */
 import { z } from "zod";
 
 // ---------------------------------------------------------------------------
-// Enumerations — the controlled vocabulary the LLM must classify into.
+// Enumerations: the controlled vocabulary the LLM must classify into.
 // ---------------------------------------------------------------------------
 export const CATEGORIES = [
   "Billing",
@@ -37,13 +37,13 @@ export const PrioritySchema = z.enum(PRIORITIES);
 export const SentimentSchema = z.enum(SENTIMENTS);
 
 // ---------------------------------------------------------------------------
-// Classification — what the LLM returns for a single ticket.
+// Classification: what the LLM returns for a single ticket.
 // ---------------------------------------------------------------------------
 export const ClassificationSchema = z.object({
   category: CategorySchema,
   priority: PrioritySchema,
   sentiment: SentimentSchema,
-  /** 0..1 — the model's self-reported confidence; drives the "needs review" flag. */
+  /** 0..1: the model's self-reported confidence; drives the "needs review" flag. */
   confidence: z.number(),
   /** <= ~200 chars explaining the call, so a human reviewer is fast. */
   reasoning: z.string(),
@@ -55,7 +55,7 @@ export type Classification = z.infer<typeof ClassificationSchema>;
 /**
  * Raw JSON Schema handed to the Anthropic API via `output_config.format`.
  * NOTE: structured outputs do not support numeric bounds (min/max), so `confidence`
- * carries no range here — we clamp/validate it with Zod after the call instead.
+ * carries no range here; we clamp/validate it with Zod after the call instead.
  * Kept beside the Zod schema so drift is obvious; `schema.test.ts` enforces parity.
  */
 export const CLASSIFICATION_JSON_SCHEMA = {
@@ -98,7 +98,7 @@ export const CLASSIFICATION_JSON_SCHEMA = {
 } as const;
 
 // ---------------------------------------------------------------------------
-// Ingestion model — what comes out of the messy-data pipeline.
+// Ingestion model: what comes out of the messy-data pipeline.
 // ---------------------------------------------------------------------------
 
 /** A ticket that survived ingestion and is ready to classify. */
@@ -118,7 +118,7 @@ export interface NormalizedTicket {
   normalizations: string[];
 }
 
-/** A row we refused to classify, with the reason — surfaced in the UI, never thrown. */
+/** A row we refused to classify, with the reason. It is surfaced in the UI, never thrown. */
 export interface QuarantinedRow {
   sourceRow: number;
   reason: QuarantineReason;
@@ -154,7 +154,7 @@ export interface IngestResult {
 }
 
 // ---------------------------------------------------------------------------
-// Telemetry + classified output — produced by the LLM layer (Phase 2).
+// Telemetry + classified output: produced by the LLM layer (Phase 2).
 // ---------------------------------------------------------------------------
 export interface CallTelemetry {
   model: string;
@@ -175,7 +175,7 @@ export interface ClassifiedTicket {
 }
 
 // ---------------------------------------------------------------------------
-// API request validation — never trust an inbound request body.
+// API request validation: never trust an inbound request body.
 // ---------------------------------------------------------------------------
 export const NormalizedTicketSchema = z.object({
   id: z.string(),

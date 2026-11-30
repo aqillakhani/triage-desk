@@ -6,9 +6,9 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Triage Desk — AI support-ticket triage",
+  title: "Triage Desk: AI support-ticket triage",
   description:
-    "Upload a messy support-ticket CSV; Claude classifies, prioritizes, and drafts replies — with a golden-set eval and live cost/latency.",
+    "Upload a messy support-ticket CSV; Claude classifies, prioritizes, and drafts replies, with a golden-set eval and live cost/latency.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

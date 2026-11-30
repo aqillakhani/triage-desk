@@ -1,5 +1,5 @@
 /**
- * cost.ts — token pricing so the dashboard can show real $ per run.
+ * cost.ts: token pricing so the dashboard can show real $ per run.
  * Prices are USD per 1,000,000 tokens (Anthropic public pricing, 2026).
  */
 export interface ModelPricing {

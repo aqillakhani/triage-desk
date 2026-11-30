@@ -1,5 +1,5 @@
 /**
- * classify.ts — turn a normalized ticket into a validated classification.
+ * classify.ts: turn a normalized ticket into a validated classification.
  *
  * Guarantees:
  *  - structured output is parsed + Zod-validated;
@@ -19,6 +19,7 @@ import {
 } from "./schema";
 import { callAnthropic, isAuthError, type ModelCaller } from "./anthropic";
 import { costUsd } from "./cost";
+import { withoutEmDashes } from "./style";
 import { withRetry, isRetryableError, OutputValidationError, type RetryOptions } from "./retry";
 
 export const DEFAULT_MODEL = "claude-haiku-4-5";
@@ -53,9 +54,11 @@ Rules:
 - Base sentiment on the customer's tone, not the severity.
 - Set "confidence" honestly: low when the ticket is vague or could fit multiple categories.
 - The draft reply must be empathetic and concrete, 2-4 sentences. NEVER invent specifics
-  (refund amounts, dates, account details) you were not given; offer the next step instead.`;
+  (refund amounts, dates, account details) you were not given; offer the next step instead.
+- Write the reply the way a person on the support team would type it. Never use em dashes;
+  use a period or a comma instead.`;
 
-/** A safe, conservative result used only when all retries fail — never throws the batch. */
+/** A safe, conservative result used only when all retries fail, so one ticket never throws the batch. */
 function safeDefault(reason: string): Classification {
   return {
     category: "Other",
@@ -64,7 +67,7 @@ function safeDefault(reason: string): Classification {
     confidence: 0,
     reasoning: reason,
     draft_reply:
-      "Thanks for reaching out — we've received your message and a support specialist will follow up shortly.",
+      "Thanks for reaching out. We've received your message and a support specialist will follow up shortly.",
   };
 }
 
@@ -89,7 +92,12 @@ function parseAndValidate(text: string): Classification {
   }
   // Clamp confidence into [0,1] regardless of what the model said.
   const c = parsed.data;
-  return { ...c, confidence: Math.min(1, Math.max(0, c.confidence)) };
+  return {
+    ...c,
+    confidence: Math.min(1, Math.max(0, c.confidence)),
+    reasoning: withoutEmDashes(c.reasoning),
+    draft_reply: withoutEmDashes(c.draft_reply),
+  };
 }
 
 /**
@@ -140,7 +148,7 @@ export async function classifyTicket(
     };
   } catch (err) {
     if (isAuthError(err)) throw err;
-    // Total failure after retries — degrade gracefully, flag for a human.
+    // Total failure after retries: degrade gracefully and flag for a human.
     const latencyMs = Math.round(performance.now() - t0);
     return {
       ticket,
