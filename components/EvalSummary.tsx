@@ -176,7 +176,8 @@ export function EvalSummary() {
         onClick={() => setOpen((o) => !o)}
         className="mt-4 text-sm font-medium text-indigo-600 hover:text-indigo-700"
       >
-        {open ? "Hide" : "Show"} confusion matrix &amp; per-class metrics
+        {/* One string literal: Next's SWC drops the leading space of a multi-line JSX run with &amp;. */}
+        {open ? "Hide confusion matrix & per-class metrics" : "Show confusion matrix & per-class metrics"}
       </button>
 
       {open && (

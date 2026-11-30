@@ -4,8 +4,9 @@
  * Guarantees:
  *  - structured output is parsed + Zod-validated;
  *  - transient API errors and malformed outputs are retried with backoff;
- *  - a total failure NEVER throws — it returns a safe `needs_review` default so one
- *    bad ticket can't kill a batch;
+ *  - a per-ticket failure NEVER throws: it returns a safe `needs_review` default so one
+ *    bad ticket can't kill a batch. A rejected API key (401/403) is not per-ticket, so it
+ *    stops the batch and rethrows instead;
  *  - low-confidence results are flagged for human review;
  *  - every call records tokens / cost / latency / attempts.
  */
@@ -16,7 +17,7 @@ import {
   type ClassifiedTicket,
   type NormalizedTicket,
 } from "./schema";
-import { callAnthropic, type ModelCaller } from "./anthropic";
+import { callAnthropic, isAuthError, type ModelCaller } from "./anthropic";
 import { costUsd } from "./cost";
 import { withRetry, isRetryableError, OutputValidationError, type RetryOptions } from "./retry";
 
@@ -91,7 +92,10 @@ function parseAndValidate(text: string): Classification {
   return { ...c, confidence: Math.min(1, Math.max(0, c.confidence)) };
 }
 
-/** Classify one ticket. Always resolves (never rejects). */
+/**
+ * Classify one ticket. Resolves for every per-ticket failure (retries spent, malformed output)
+ * with a needs_review default. A rejected key (401/403) rethrows: it is not a ticket problem.
+ */
 export async function classifyTicket(
   ticket: NormalizedTicket,
   opts: ClassifyOptions = {},
@@ -100,10 +104,13 @@ export async function classifyTicket(
   const model = opts.model ?? DEFAULT_MODEL;
   const threshold = opts.confidenceThreshold ?? DEFAULT_CONFIDENCE_THRESHOLD;
   const t0 = performance.now();
+  // withRetry only returns its attempt count on success, so record it as each attempt starts.
+  let attempts = 0;
 
   try {
-    const { value, attempts } = await withRetry(
-      async () => {
+    const { value } = await withRetry(
+      async (attempt) => {
+        attempts = attempt;
         const r = await call({
           system: SYSTEM_PROMPT,
           user: buildUserPrompt(ticket),
@@ -132,6 +139,7 @@ export async function classifyTicket(
       needsReview: value.classification.confidence < threshold,
     };
   } catch (err) {
+    if (isAuthError(err)) throw err;
     // Total failure after retries — degrade gracefully, flag for a human.
     const latencyMs = Math.round(performance.now() - t0);
     return {
@@ -145,18 +153,34 @@ export async function classifyTicket(
         outputTokens: 0,
         costUsd: 0,
         latencyMs,
-        attempts: opts.retries ?? 3,
+        attempts,
       },
       needsReview: true,
     };
   }
 }
 
-/** Classify many tickets with bounded concurrency. */
+/**
+ * Classify many tickets with bounded concurrency. Once the API key is rejected, the batch
+ * stops: no queued ticket makes a model call, and the returned promise rejects with that error.
+ */
 export async function classifyBatch(
   tickets: NormalizedTicket[],
   opts: ClassifyOptions = {},
 ): Promise<ClassifiedTicket[]> {
   const limit = pLimit(opts.concurrency ?? DEFAULT_CONCURRENCY);
-  return Promise.all(tickets.map((t) => limit(() => classifyTicket(t, opts))));
+  const call = opts.call ?? callAnthropic;
+  let keyRejection: unknown = null;
+  const guardedCall: ModelCaller = async (args) => {
+    if (keyRejection) throw keyRejection;
+    try {
+      return await call(args);
+    } catch (err) {
+      if (isAuthError(err)) keyRejection = err;
+      throw err;
+    }
+  };
+  return Promise.all(
+    tickets.map((t) => limit(() => classifyTicket(t, { ...opts, call: guardedCall }))),
+  );
 }
