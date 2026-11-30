@@ -19,7 +19,7 @@ import {
 } from "./schema";
 import { callAnthropic, isAuthError, type ModelCaller } from "./anthropic";
 import { costUsd } from "./cost";
-import { withoutEmDashes } from "./style";
+import { withoutClauseDashes } from "./style";
 import { withRetry, isRetryableError, OutputValidationError, type RetryOptions } from "./retry";
 
 export const DEFAULT_MODEL = "claude-haiku-4-5";
@@ -55,8 +55,8 @@ Rules:
 - Set "confidence" honestly: low when the ticket is vague or could fit multiple categories.
 - The draft reply must be empathetic and concrete, 2-4 sentences. NEVER invent specifics
   (refund amounts, dates, account details) you were not given; offer the next step instead.
-- Write the reply the way a person on the support team would type it. Never use em dashes;
-  use a period or a comma instead.`;
+- Write the reply the way a person on the support team would type it. Never join two parts of
+  a sentence with a dash (em dash, en dash or a spaced hyphen); use a period or a comma instead.`;
 
 /** A safe, conservative result used only when all retries fail, so one ticket never throws the batch. */
 function safeDefault(reason: string): Classification {
@@ -95,8 +95,8 @@ function parseAndValidate(text: string): Classification {
   return {
     ...c,
     confidence: Math.min(1, Math.max(0, c.confidence)),
-    reasoning: withoutEmDashes(c.reasoning),
-    draft_reply: withoutEmDashes(c.draft_reply),
+    reasoning: withoutClauseDashes(c.reasoning),
+    draft_reply: withoutClauseDashes(c.draft_reply),
   };
 }
 

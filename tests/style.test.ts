@@ -1,35 +1,52 @@
 import { describe, it, expect } from "vitest";
-import { withoutEmDashes } from "@/lib/style";
+import { withoutClauseDashes } from "@/lib/style";
 
-// Written with \u2014 escapes so a repo-wide search for the character itself stays clean.
+// Dash characters are written as escapes so a repo-wide search for them stays clean.
 const EM = "\u2014";
+const EN = "\u2013";
 
-describe("withoutEmDashes", () => {
-  it("turns a dash between clauses into a comma", () => {
-    expect(withoutEmDashes(`I'm sorry you're locked out${EM}that's frustrating.`)).toBe(
+describe("withoutClauseDashes", () => {
+  it("turns an em dash between clauses into a comma", () => {
+    expect(withoutClauseDashes(`I'm sorry you're locked out${EM}that's frustrating.`)).toBe(
       "I'm sorry you're locked out, that's frustrating.",
     );
-    expect(withoutEmDashes(`Thanks for writing in ${EM} we can help.`)).toBe(
+    expect(withoutClauseDashes(`Thanks for writing in ${EM} we can help.`)).toBe(
       "Thanks for writing in, we can help.",
     );
   });
 
   it("does not double a comma that is already there", () => {
-    expect(withoutEmDashes(`First, ${EM} then this.`)).toBe("First, then this.");
+    expect(withoutClauseDashes(`First, ${EM} then this.`)).toBe("First, then this.");
   });
 
   it("drops a dash that sits before punctuation or at the end", () => {
-    expect(withoutEmDashes(`We're on it ${EM}.`)).toBe("We're on it.");
-    expect(withoutEmDashes(`Thanks${EM}`)).toBe("Thanks");
-    expect(withoutEmDashes(`${EM}Hi there`)).toBe("Hi there");
+    expect(withoutClauseDashes(`We're on it ${EM}.`)).toBe("We're on it.");
+    expect(withoutClauseDashes(`Thanks${EM}`)).toBe("Thanks");
+    expect(withoutClauseDashes(`${EM}Hi there`)).toBe("Hi there");
   });
 
   it("keeps numeric ranges readable with an en dash", () => {
-    expect(withoutEmDashes(`Expect a reply in 2${EM}3 days.`)).toBe("Expect a reply in 2\u20133 days.");
+    expect(withoutClauseDashes(`Expect a reply in 2${EM}3 days.`)).toBe(`Expect a reply in 2${EN}3 days.`);
   });
 
-  it("leaves text without em dashes untouched", () => {
-    const s = "Plain text with a hyphen-word and an en dash 2\u20133.";
-    expect(withoutEmDashes(s)).toBe(s);
+  it("treats a spaced hyphen or en dash between clauses the same way", () => {
+    expect(withoutClauseDashes("I'm sorry you're locked out - that's frustrating.")).toBe(
+      "I'm sorry you're locked out, that's frustrating.",
+    );
+    expect(withoutClauseDashes(`Thanks for the details ${EN} we'll look today.`)).toBe(
+      "Thanks for the details, we'll look today.",
+    );
+  });
+
+  it("leaves hyphenated words, ranges and list bullets alone", () => {
+    const untouched = [
+      "A well-known issue.",
+      "We're open Monday - Friday.",
+      "We're open 9am - 5pm.",
+      "It costs 5 - 3 = 2 credits.",
+      `Reply in 2${EN}3 days.`,
+      "Steps:\n- restart\n- retry",
+    ];
+    for (const s of untouched) expect(withoutClauseDashes(s)).toBe(s);
   });
 });
