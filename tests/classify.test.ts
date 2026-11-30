@@ -124,3 +124,68 @@ describe("classifyBatch", () => {
     expect(results[2].classification.category).toBe("Billing");
   });
 });
+
+describe("classifyTicket: attempt telemetry", () => {
+  it("reports one attempt when a non-retryable error fails the ticket", async () => {
+    const call: ModelCaller = vi.fn(async () => {
+      throw { status: 400, message: "bad request" };
+    });
+    const r = await classifyTicket(ticket(), { call, retries: 3, sleep: noSleep });
+    expect(r.needsReview).toBe(true);
+    expect(call).toHaveBeenCalledTimes(1);
+    expect(r.telemetry.attempts).toBe(1);
+  });
+
+  it("reports the real attempt count once the retry budget is spent", async () => {
+    const call: ModelCaller = vi.fn(async () => {
+      throw { status: 500, message: "boom" };
+    });
+    const r = await classifyTicket(ticket(), { call, retries: 3, sleep: noSleep });
+    expect(call).toHaveBeenCalledTimes(3);
+    expect(r.telemetry.attempts).toBe(3);
+  });
+});
+
+describe("rejected API key (401/403)", () => {
+  it("classifyTicket rethrows a 401 instead of masking it as a needs-review ticket", async () => {
+    const err = Object.assign(new Error("invalid x-api-key"), { status: 401 });
+    const call: ModelCaller = vi.fn(async () => {
+      throw err;
+    });
+    await expect(classifyTicket(ticket(), { call, sleep: noSleep })).rejects.toBe(err);
+    expect(call).toHaveBeenCalledTimes(1);
+  });
+
+  it("classifyTicket rethrows a 403 (key without permission) too", async () => {
+    const err = Object.assign(new Error("permission denied"), { status: 403 });
+    const call: ModelCaller = vi.fn(async () => {
+      throw err;
+    });
+    await expect(classifyTicket(ticket(), { call, sleep: noSleep })).rejects.toBe(err);
+  });
+
+  it("classifyBatch stops after the first 401: no further model calls, and the batch rejects", async () => {
+    const err = Object.assign(new Error("invalid x-api-key"), { status: 401 });
+    const call: ModelCaller = vi.fn(async () => {
+      throw err;
+    });
+    const tickets = [ticket({ id: "A" }), ticket({ id: "B" }), ticket({ id: "C" }), ticket({ id: "D" })];
+    await expect(classifyBatch(tickets, { call, sleep: noSleep, concurrency: 1 })).rejects.toBe(err);
+    expect(call).toHaveBeenCalledTimes(1);
+  });
+
+  it("classifyBatch keeps transient 429s on the retry and needs-review path", async () => {
+    const call: ModelCaller = vi.fn(async () => {
+      throw { status: 429 };
+    });
+    const results = await classifyBatch([ticket({ id: "A" }), ticket({ id: "B" })], {
+      call,
+      retries: 2,
+      sleep: noSleep,
+      concurrency: 1,
+    });
+    expect(results.every((r) => r.needsReview)).toBe(true);
+    expect(results.every((r) => r.telemetry.attempts === 2)).toBe(true);
+    expect(call).toHaveBeenCalledTimes(4);
+  });
+});

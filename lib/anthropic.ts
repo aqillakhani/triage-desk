@@ -36,8 +36,16 @@ export function getClient(): Anthropic {
       "ANTHROPIC_API_KEY is not set. Add it to .env.local (local) or the Vercel project env (prod).",
     );
   }
-  client = new Anthropic({ apiKey });
+  // maxRetries: 0 leaves retrying to withRetry (lib/retry.ts). With the SDK's default of 2
+  // on top, one ticket could send 9 requests on a 429 while telemetry reported 3 attempts.
+  client = new Anthropic({ apiKey, maxRetries: 0 });
   return client;
+}
+
+/** A rejected key (401) or a key without permission (403). Every later call fails the same way. */
+export function isAuthError(err: unknown): boolean {
+  const status = (err as { status?: number } | null)?.status;
+  return status === 401 || status === 403;
 }
 
 /**

@@ -81,13 +81,14 @@ export default function Home() {
         setPhase(acc.length ? "done" : "error");
         return;
       }
-      if (res.status === 503) {
+      const json = await res.json().catch(() => null);
+      if (res.status === 503 && json?.code === "ai_key_missing") {
         // No server API key — still show the data-health panel; just can't classify.
         setKeyMissing(true);
         setPhase("done");
         return;
       }
-      const json = await res.json().catch(() => null);
+      // Covers a rejected key (ai_key_rejected): show the server's message, never fake results.
       if (!res.ok || !json?.results) {
         setError(json?.error ?? `Classification failed (${res.status})`);
         setPhase(acc.length ? "done" : "error");
@@ -191,7 +192,7 @@ export default function Home() {
         {/* Progress */}
         {phase === "ingesting" && (
           <div className="mt-4 flex items-center gap-2 text-sm text-slate-600">
-            <Spinner className="h-4 w-4 text-indigo-600" /> Cleaning &amp; normalizing rows…
+            <Spinner className="h-4 w-4 text-indigo-600" />{" Cleaning & normalizing rows…"}
           </div>
         )}
         {phase === "classifying" && (
